@@ -8,7 +8,7 @@ const routes = [
   { path: '/', component: () => import('../components/HomeComponent.vue'), meta: { title: 'Home' } },
   { path: '/projects', component: () => import('../components/ProjectsComponent.vue'), meta: { title: 'Projects' } },
   { path: '/contact', component: () => import('../components/ContactComponent.vue'), meta: { title: 'Contact' } },
-  { path: '/resume', component: () => import('../components/ResumeComponent.vue'), meta: { title: 'Resume' } },
+  { path: '/resume', component: () => import('../components/ResumeComponent.vue'), meta: { title: 'Experience' } },
   { path: '/references', component: () => import('../components/ReferencesComponent.vue'), meta: { title: 'References' } },
   { path: '/messages', component: () => import('../components/ReadMessagesComponent.vue'), meta: { title: 'Messages', requiresAuth: true } },
   { path: '/admin/projects', component: () => import('../components/AdminProjects.vue'), meta: { title: 'Admin – Projects', requiresAuth: true } },
@@ -31,7 +31,7 @@ router.beforeEach(async (to) => {
 });
 
 router.afterEach((to) => {
-  document.title = to.meta.title ? `${to.meta.title} | ${SITE_NAME}` : SITE_NAME;
+  document.title = to.path === '/' ? `${SITE_NAME} – Software Engineer` : `${to.meta.title} | ${SITE_NAME}`;
   let robots = document.querySelector('meta[name="robots"]');
   if (!robots) {
     robots = document.createElement('meta');

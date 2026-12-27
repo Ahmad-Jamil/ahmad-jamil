@@ -1,97 +1,49 @@
 <template>
-  <div class="space-y-16 max-w-5xl mx-auto">
-      
-      <!-- Header -->
-      <section class="text-center space-y-10">
-        <div class="ui-eyebrow mx-auto">
-          Endorsements
+  <div>
+    <header class="reveal max-w-3xl space-y-5 pb-12 sm:pb-16">
+      <h1 class="ui-h1">References</h1>
+      <p class="ui-lead">
+        What managers I've worked with say about my work. Contact details for any of them are available on request.
+      </p>
+    </header>
+
+    <p v-if="state === 'loading'" class="text-app-textMuted py-10">Loading references…</p>
+    <div v-else-if="state === 'error'" class="py-10 space-y-3">
+      <p class="text-app-textMuted">References could not be loaded. Check your connection and try again.</p>
+      <button type="button" class="ui-btn-ghost" @click="fetchReferences">Try again</button>
+    </div>
+    <p v-else-if="!references.length" class="text-app-textMuted py-10">No references published yet.</p>
+
+    <article
+      v-for="(ref_, index) in references"
+      :key="ref_._id || index"
+      class="ui-rail-section"
+    >
+      <div class="lg:sticky lg:top-28 self-start space-y-1">
+        <p class="text-lg font-semibold tracking-tight">{{ ref_.Manager }}</p>
+        <p class="text-app-textMuted">{{ ref_.company }}</p>
+      </div>
+
+      <div class="space-y-8 min-w-0">
+        <blockquote class="font-display text-[1.1875rem] sm:text-[1.3125rem] leading-[1.6] tracking-[-0.005em] text-[#22252C] max-w-[60ch] space-y-5">
+          <p v-for="(para, i) in paragraphs(ref_.reference)" :key="i">{{ para }}</p>
+        </blockquote>
+
+        <div v-if="(ref_.keyPoints || []).length" class="space-y-3">
+          <h3 class="text-sm font-medium text-app-textMuted">Highlights</h3>
+          <ul class="grid gap-x-8 gap-y-3 md:grid-cols-2 max-w-[60rem]">
+            <li v-for="point in ref_.keyPoints" :key="point" class="flex gap-3 leading-relaxed">
+              <Icon icon="ph:check-bold" class="mt-1 h-4 w-4 shrink-0 text-app-brand" aria-hidden="true" />
+              <span>{{ point }}</span>
+            </li>
+          </ul>
         </div>
-        <h1 class="ui-h1">
-          Professional <br/>
-          <span class="text-app-brand">References.</span>
-        </h1>
-        <p class="ui-lead max-w-2xl mx-auto">
-          System validation from leadership and peers regarding architectural contributions to complex engineering ecosystems.
-        </p>
-      </section>
 
-      <!-- Testimonials -->
-      <section class="space-y-10">
-        <div
-          v-for="(reference, index) in references"
-          :key="index"
-          class="relative ui-card ui-card-hover p-8 sm:p-10 md:p-12 group"
-        >
-          <!-- Quote Icon Accent -->
-          <div class="absolute -top-6 left-8 sm:left-10 h-12 w-12 rounded-xl bg-app-brand flex items-center justify-center shadow-brand-glow z-10">
-              <Icon icon="ph:quotes-fill"
-                    class="w-6 h-6 text-white" />
-          </div>
-
-          <!-- Header -->
-          <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-10 mb-8 pt-4">
-            <div class="space-y-6">
-              <div class="space-y-1">
-                <span class="text-xs text-slate-500">Organization</span>
-                <h2 class="ui-h2">
-                  {{ reference.company }}
-                </h2>
-              </div>
-              <div class="flex items-center gap-6">
-                 <div class="h-12 w-12 bg-app-muted border border-app-border flex items-center justify-center rounded-xl">
-                    <Icon icon="ph:user-bold" class="w-6 h-6 text-slate-500" />
-                 </div>
-                 <div>
-                    <p class="text-xs text-slate-500">Validated By</p>
-                    <p class="text-slate-900 font-semibold tracking-tight text-lg">{{ reference.Manager }}</p>
-                 </div>
-              </div>
-            </div>
-
-            <!-- Technical Skills Validated -->
-            <div class="flex flex-wrap gap-3 md:justify-end max-w-sm">
-              <span
-                v-for="skill in extractSkills(reference)"
-                :key="skill"
-                class="ui-pill"
-              >
-                {{ skill }}
-              </span>
-            </div>
-          </div>
-
-          <!-- Main Reference Content -->
-          <div class="relative mb-10">
-            <div class="absolute -left-6 top-0 bottom-0 w-1 bg-app-brand/30 rounded-full"></div>
-            <blockquote class="text-slate-700 leading-relaxed text-lg sm:text-xl font-medium whitespace-pre-line italic pl-4">
-              "{{ formatReference(reference.reference) }}"
-            </blockquote>
-          </div>
-
-          <!-- Key Architectural Contributions -->
-          <div class="grid md:grid-cols-2 gap-6 pt-8 border-t border-app-border">
-            <div
-              v-for="point in extractKeyPoints(reference)"
-              :key="point"
-              class="flex items-start gap-4 p-5 bg-app-muted border border-app-border rounded-xl"
-            >
-              <div class="h-10 w-10 bg-white border border-app-border flex items-center justify-center shrink-0 rounded-xl">
-                <Icon icon="ph:check-circle-duotone"
-                    class="w-6 h-6 text-app-accent" />
-              </div>
-              <p class="text-slate-600 font-medium text-sm leading-relaxed">
-                {{ point }}
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Bottom Status -->
-      <section class="text-center py-16">
-        <p class="text-xs text-slate-500">End of endorsements</p>
-      </section>
-
+        <ul v-if="(ref_.skills || []).length" class="flex flex-wrap gap-2" aria-label="Skills mentioned">
+          <li v-for="skill in ref_.skills" :key="skill" class="ui-pill">{{ skill }}</li>
+        </ul>
+      </div>
+    </article>
   </div>
 </template>
 
@@ -101,37 +53,31 @@ import { Icon } from '@iconify/vue'
 import { API_ENDPOINTS } from '@/config/api'
 
 const references = ref([])
+const state = ref('loading')
 
 const fetchReferences = async () => {
+  state.value = 'loading'
   try {
     const response = await fetch(API_ENDPOINTS.REFERENCES)
-    if (!response.ok) {
-      console.error('Failed to fetch references.', {
-        url: API_ENDPOINTS.REFERENCES,
-        status: response.status,
-        statusText: response.statusText,
-      })
-      return
-    }
-    references.value = await response.json()
+    if (!response.ok) throw new Error(`Failed to fetch references (${response.status})`)
+    const data = await response.json()
+    references.value = Array.isArray(data) ? data : []
+    state.value = 'ready'
   } catch (error) {
-    console.error('Failed to fetch references (network error).', { url: API_ENDPOINTS.REFERENCES, error })
+    console.error(error)
+    state.value = 'error'
   }
 }
 
-const extractSkills = (reference) => {
-  const skills = reference.skills
-  return skills.filter(skill =>
-    reference.reference.toLowerCase().includes(skill.toLowerCase())
-  )
-}
-
-const extractKeyPoints = (reference) => {
-  return reference.keyPoints
-}
-
-const formatReference = (text) => {
-  return text.replace(/\. /g, '.\n\n')
+// Long references read better split into a few paragraphs.
+const paragraphs = (text) => {
+  const t = String(text || '').trim()
+  if (!t) return []
+  if (t.includes('\n')) return t.split(/\n+/).map((s) => s.trim()).filter(Boolean)
+  const sentences = t.match(/[^.!?]+[.!?]+(\s|$)|[^.!?]+$/g) || [t]
+  const out = []
+  for (let i = 0; i < sentences.length; i += 3) out.push(sentences.slice(i, i + 3).join('').trim())
+  return out
 }
 
 onMounted(fetchReferences)

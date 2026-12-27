@@ -1,5 +1,5 @@
 <template>
-  <main class="ui-page">
+  <main id="main" class="ui-page" tabindex="-1">
     <div class="ui-container">
       <slot />
     </div>
@@ -7,4 +7,3 @@
 </template>
 
 <script setup></script>
-

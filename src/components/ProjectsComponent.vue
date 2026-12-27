@@ -1,164 +1,75 @@
 <template>
-  <div class="space-y-16">
-      
-      <!-- Header -->
-      <section class="space-y-4 max-w-3xl">
-        <div class="ui-eyebrow">
-          Portfolio Artifacts
-        </div>
-        <h1 class="ui-h1">
-          Selected <br/>
-          <span class="text-app-brand">Works.</span>
-        </h1>
-        <p class="ui-lead">
-          A collection of enterprise-grade systems and high-performance web ecosystems architected for scale.
-        </p>
-      </section>
+  <div>
+    <header class="reveal max-w-3xl space-y-5 pb-12 sm:pb-16">
+      <h1 class="ui-h1">Projects</h1>
+      <p class="ui-lead">
+        Systems I designed, built or led, grouped by employer. Each entry covers what the system does and the stack it runs on.
+      </p>
+    </header>
 
-      <!-- Projects Section -->
-      <section class="space-y-20">
-        <div
-          v-for="company in projects"
-          :key="company.company"
-          class="space-y-10"
+    <p v-if="state === 'loading' || state === 'idle'" class="text-app-textMuted py-10">Loading projects…</p>
+    <div v-else-if="state === 'error'" class="py-10 space-y-3">
+      <p class="text-app-textMuted">Projects could not be loaded. Check your connection and try again.</p>
+      <button type="button" class="ui-btn-ghost" @click="reload">Try again</button>
+    </div>
+    <p v-else-if="!groups.length" class="text-app-textMuted py-10">No projects published yet.</p>
+
+    <section
+      v-for="group in groups"
+      :key="group.company"
+      class="ui-rail-section"
+      :aria-labelledby="`co-${slug(group.company)}`"
+    >
+      <div class="lg:sticky lg:top-28 self-start space-y-1">
+        <h2 :id="`co-${slug(group.company)}`" class="ui-h2 lg:text-[1.625rem]">{{ group.company }}</h2>
+        <p class="ui-meta">{{ group.projects.length }} {{ group.projects.length === 1 ? 'project' : 'projects' }}</p>
+      </div>
+
+      <div class="grid gap-4 md:grid-cols-2">
+        <article
+          v-for="project in group.projects"
+          :key="project._id || project.title"
+          class="ui-card ui-card-hover p-6 sm:p-7 flex flex-col gap-4"
         >
-          <!-- Company Header -->
-          <div
-            class="sticky top-24 z-10 bg-app-bg/90 backdrop-blur-xl
-                   py-6 border-b border-app-border flex items-end justify-between"
-          >
-            <div class="space-y-1">
-              <span class="text-xs font-medium text-app-textMuted">Organization</span>
-              <h2 class="ui-h2">
-                {{ company.company }}
-              </h2>
-            </div>
+          <div class="space-y-1">
+            <p v-if="project.range" class="ui-meta">{{ project.range }}</p>
+            <h3 class="text-xl font-semibold tracking-tight">{{ project.title }}</h3>
           </div>
+          <FormattedText :text="project.description" class="text-[#3A3F49] leading-relaxed" />
+          <ul v-if="project.tags && project.tags.length" class="flex flex-wrap gap-2 mt-auto pt-2" aria-label="Technologies">
+            <li v-for="tag in project.tags" :key="tag" class="ui-pill">{{ tag }}</li>
+          </ul>
+        </article>
+      </div>
+    </section>
 
-          <!-- Projects Grid -->
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-            <div
-              v-for="project in company.projects"
-              :key="project.title"
-              class="group relative ui-card ui-card-hover p-8 sm:p-10 flex flex-col overflow-hidden"
-            >
-              <!-- Header -->
-              <div class="relative z-10 flex items-start justify-between mb-8">
-                <div class="space-y-3">
-                  <div class="flex items-center gap-2 text-app-brand">
-                    <span class="h-[2px] w-8 bg-app-brand rounded-full"></span>
-                    <span class="text-xs font-medium text-app-textMuted">Project</span>
-                  </div>
-
-                  <h3 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
-                    {{ project.title }}
-                  </h3>
-
-                  <!-- ✅ ADDED: Date Range -->
-                  <div
-                    v-if="formatRange(project.startDate, project.endDate)"
-                    class="text-xs text-app-textMuted uppercase tracking-wider"
-                  >
-                    {{ formatRange(project.startDate, project.endDate) }}
-                  </div>
-
-                </div>
-
-                <div class="h-12 w-12 rounded-xl bg-app-muted border border-app-border flex items-center justify-center">
-                  <Icon icon="ph:circuitry-duotone"
-                        class="w-6 h-6 text-slate-500" />
-                </div>
-              </div>
-
-              <!-- Description -->
-              <p class="relative z-10 text-slate-600 leading-relaxed mb-8">
-                {{ project.description }}
-              </p>
-
-              <!-- Tags -->
-              <div class="relative z-10 flex flex-wrap gap-3 mt-auto">
-                <span
-                  v-for="(tag, index) in project.tags"
-                  :key="index"
-                  class="ui-pill"
-                >
-                  {{ tag }}
-                </span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- CTA -->
-      <section class="ui-card p-10 sm:p-14 md:p-16 text-center space-y-6">
-        <div class="relative z-10 space-y-4">
-          <div class="ui-eyebrow mx-auto">System Query</div>
-          <h2 class="text-3xl sm:text-4xl md:text-5xl font-extrabold text-slate-900 tracking-tight leading-tight">
-            Have a project <br/> in mind?
-          </h2>
-        </div>
-        <p class="relative z-10 text-slate-600 max-w-xl mx-auto">
-          Let's engineer something exceptional. I'm currently accepting inquiries for high-impact architecture roles.
-        </p>
-        <div class="relative z-10 pt-2">
-          <router-link to="/contact" class="ui-btn-primary">
-            Contact
-          </router-link>
-        </div>
-      </section>
-
+    <section class="border-t border-app-border pt-16 mt-4">
+      <div class="max-w-2xl space-y-5">
+        <h2 class="ui-h2">Want the detail behind any of these?</h2>
+        <p class="ui-lead">I'm happy to walk through the architecture, trade-offs and results in a call.</p>
+        <router-link to="/contact" class="ui-btn-primary">Get in touch</router-link>
+      </div>
+    </section>
   </div>
 </template>
 
 <script setup>
-import { onMounted, ref } from 'vue'
-import { API_ENDPOINTS } from '@/config/api'
-import { Icon } from '@iconify/vue'
+import { computed } from 'vue'
+import { useProjects, formatRange } from '@/composables/usePortfolio'
+import FormattedText from './FormattedText.vue'
 
-const projects = ref([])
+const { projects, state, reload } = useProjects()
 
-// ✅ Format single date
-const formatDate = (date) => {
-  if (!date) return null
-  const d = new Date(date)
+const groups = computed(() =>
+  (projects.value || [])
+    .filter((c) => c.projects && c.projects.length)
+    .map((c) => ({
+      company: c.company,
+      projects: [...c.projects]
+        .sort((a, b) => new Date(b.startDate || 0) - new Date(a.startDate || 0))
+        .map((p) => ({ ...p, range: formatRange(p.startDate, p.endDate) })),
+    }))
+)
 
-  if (isNaN(d)) return null
-
-  return d.toLocaleDateString('en-US', {
-    year: 'numeric',
-    month: 'short',
-    day: '2-digit',
-  })
-}
-
-// ✅ Format date range
-const formatRange = (start, end) => {
-  const s = formatDate(start)
-  const e = formatDate(end)
-
-  if (s && e) return `${s} — ${e}`
-  if (s && !e) return `${s} — Present`
-  if (!s && e) return e
-  return null
-}
-
-const fetchProjects = async () => {
-  try {
-    const response = await fetch(API_ENDPOINTS.PROJECTS)
-    if (!response.ok) {
-      console.error('Failed to fetch projects.', {
-        url: API_ENDPOINTS.PROJECTS,
-        status: response.status,
-        statusText: response.statusText,
-      })
-      return
-    }
-    projects.value = await response.json()
-  } catch (error) {
-    console.error('Failed to fetch projects (network error).', { url: API_ENDPOINTS.PROJECTS, error })
-  }
-}
-
-onMounted(fetchProjects)
+const slug = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '-')
 </script>

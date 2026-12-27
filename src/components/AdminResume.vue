@@ -13,7 +13,7 @@
           </div>
           <h1 class="ui-h1">
             Admin <br/>
-            <span class="text-app-brand">Resume.</span>
+            <span>Resume</span>
           </h1>
           <p class="ui-lead max-w-2xl mx-auto">
             Syncing the professional curriculum and skill architecture modules.
@@ -56,7 +56,7 @@
           <!-- Contact Module -->
           <div class="ui-card ui-card-hover p-8 sm:p-10 space-y-8 relative overflow-hidden">
             <div class="absolute top-0 left-0 w-full h-1 bg-app-brand/40"></div>
-            <h2 class="text-2xl font-black uppercase italic tracking-tighter flex items-center gap-4">
+            <h2 class="ui-h2 flex items-center gap-3">
                <Icon icon="ph:identification-card-duotone" class="text-app-brand" />
                Identification Modules
             </h2>
@@ -87,15 +87,16 @@
             <div class="space-y-2">
               <label class="ui-field-label">About Me</label>
               <textarea v-model="form.aboutMe" rows="6" class="ui-textarea"></textarea>
+              <TextFormatHint :text="form.aboutMe" />
             </div>
           </div>
 
           <!-- Experiences Module -->
           <div class="space-y-8">
             <div class="flex items-center justify-between">
-              <h2 class="text-3xl font-black uppercase italic tracking-tighter text-[#00FF9C]">Experience Ledger</h2>
-              <button @click="addExperience" class="px-6 py-2 border border-[#00FF9C]/20 text-[#00FF9C] rounded-sm text-[10px] font-black uppercase tracking-widest hover:bg-[#00FF9C]/5 transition-all">
-                Push New Experience
+              <h2 class="ui-h2">Experience</h2>
+              <button @click="addExperience" class="ui-btn-ghost px-4 py-2">
+                Add experience
               </button>
             </div>
             
@@ -107,25 +108,26 @@
                 
                 <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
                   <div class="space-y-2">
-                    <label class="text-[10px] font-black text-gray-600 uppercase tracking-widest ml-1">Job Title</label>
+                    <label class="ui-field-label">Job Title</label>
                     <input v-model="item.jobTitle" class="ui-input" />
                   </div>
                   <div class="space-y-2">
-                    <label class="text-[10px] font-black text-gray-600 uppercase tracking-widest ml-1">Company</label>
+                    <label class="ui-field-label">Company</label>
                     <input v-model="item.companyName" class="ui-input" />
                   </div>
                   <div class="space-y-2">
-                    <label class="text-[10px] font-black text-gray-600 uppercase tracking-widest ml-1">Start</label>
+                    <label class="ui-field-label">Start</label>
                     <input v-model="item.startDate" class="ui-input" />
                   </div>
                   <div class="space-y-2">
-                    <label class="text-[10px] font-black text-gray-600 uppercase tracking-widest ml-1">End</label>
+                    <label class="ui-field-label">End</label>
                     <input v-model="item.endDate" class="ui-input" />
                   </div>
                 </div>
                 <div class="space-y-2">
-                  <label class="text-[10px] font-black text-gray-600 uppercase tracking-widest ml-1">Summary / Accomplishments</label>
-                  <textarea v-model="item.summary" rows="4" class="ui-textarea"></textarea>
+                  <label class="ui-field-label">Summary / Accomplishments</label>
+                  <textarea v-model="item.summary" rows="6" class="ui-textarea" placeholder="- One achievement per line&#10;- Start each with a verb and include a result"></textarea>
+                  <TextFormatHint :text="item.summary" />
                 </div>
               </div>
             </div>
@@ -137,9 +139,9 @@
             <!-- Skills Module -->
             <div class="space-y-8">
                <div class="flex items-center justify-between">
-                <h2 class="text-2xl font-black uppercase italic tracking-tighter text-[#00FF9C]">Skill Nodes</h2>
-                <button @click="addSkillCategory" class="px-4 py-2 border border-[#00FF9C]/20 text-[#00FF9C] rounded-sm text-[10px] font-black uppercase tracking-widest hover:bg-[#00FF9C]/5 transition-all">
-                  New Category
+                <h2 class="ui-h2">Skills</h2>
+                <button @click="addSkillCategory" class="ui-btn-ghost px-4 py-2">
+                  Add skill category
                 </button>
               </div>
               <div class="space-y-6">
@@ -148,11 +150,11 @@
                     <Icon icon="ph:x-bold" />
                   </button>
                   <div class="space-y-2">
-                    <label class="text-[10px] font-black text-gray-600 uppercase tracking-widest ml-1">Category Label</label>
+                    <label class="ui-field-label">Category Label</label>
                     <input v-model="item.category" placeholder="e.g. BACKEND" class="ui-input" />
                   </div>
                   <div class="space-y-2">
-                    <label class="text-[10px] font-black text-gray-600 uppercase tracking-widest ml-1">Values (CSV)</label>
+                    <label class="ui-field-label">Values (CSV)</label>
                     <input v-model="item._skillsCsv" placeholder="NODE, GO, K8S" class="ui-input" />
                   </div>
                 </div>
@@ -162,20 +164,20 @@
             <!-- Languages Module -->
             <div class="space-y-8">
                <div class="flex items-center justify-between">
-                <h2 class="text-2xl font-black uppercase italic tracking-tighter text-[#00FF9C]">Linguistic Arrays</h2>
-                <button @click="addLanguage" class="px-4 py-2 border border-[#00FF9C]/20 text-[#00FF9C] rounded-sm text-[10px] font-black uppercase tracking-widest hover:bg-[#00FF9C]/5 transition-all">
-                  Add Language
+                <h2 class="ui-h2">Languages</h2>
+                <button @click="addLanguage" class="ui-btn-ghost px-4 py-2">
+                  Add language
                 </button>
               </div>
               <div class="space-y-6">
                 <div v-for="(item, i) in form.languages" :key="item._key" class="ui-card ui-card-hover p-6 flex items-center gap-6 relative">
                    <div class="grid grid-cols-2 gap-6 flex-grow">
                       <div class="space-y-2">
-                        <label class="text-[10px] font-black text-gray-600 uppercase tracking-widest ml-1">Identity</label>
+                        <label class="ui-field-label">Identity</label>
                         <input v-model="item.name" class="ui-input" />
                       </div>
                       <div class="space-y-2">
-                        <label class="text-[10px] font-black text-gray-600 uppercase tracking-widest ml-1">Level</label>
+                        <label class="ui-field-label">Level</label>
                         <input v-model="item.level" class="ui-input" />
                       </div>
                    </div>
@@ -192,9 +194,9 @@
           <div class="grid lg:grid-cols-2 gap-12">
             <div class="space-y-8">
               <div class="flex items-center justify-between">
-                <h2 class="text-2xl font-black uppercase italic tracking-tighter text-[#00FF9C]">Education Logs</h2>
-                <button @click="addEducation" class="px-4 py-2 border border-[#00FF9C]/20 text-[#00FF9C] rounded-sm text-[10px] font-black uppercase tracking-widest hover:bg-[#00FF9C]/5 transition-all">
-                  Push Education
+                <h2 class="ui-h2">Education</h2>
+                <button @click="addEducation" class="ui-btn-ghost px-4 py-2">
+                  Add education
                 </button>
               </div>
               <div v-for="(item, i) in form.education" :key="item._key" class="ui-card ui-card-hover p-6 space-y-4 relative">
@@ -211,9 +213,9 @@
 
             <div class="space-y-8">
               <div class="flex items-center justify-between">
-                <h2 class="text-2xl font-black uppercase italic tracking-tighter text-[#00FF9C]">Certificates</h2>
-                <button @click="addCertificate" class="px-4 py-2 border border-[#00FF9C]/20 text-[#00FF9C] rounded-sm text-[10px] font-black uppercase tracking-widest hover:bg-[#00FF9C]/5 transition-all">
-                  New Cert
+                <h2 class="ui-h2">Certificates</h2>
+                <button @click="addCertificate" class="ui-btn-ghost px-4 py-2">
+                  Add certificate
                 </button>
               </div>
               <div v-for="(item, i) in form.certificates" :key="item._key" class="ui-card ui-card-hover p-6 space-y-4 relative">
@@ -228,9 +230,6 @@
 
         </div>
 
-        <div class="text-center py-12">
-           <p class="text-[10px] font-black text-gray-700 uppercase tracking-[0.8em]">Core Resume Module v2.0.4</p>
-        </div>
       </div>
   </div>
 </template>
@@ -241,6 +240,7 @@ import { API_ENDPOINTS } from '@/config/api'
 import { api } from '@/composables/useApi'
 import { useAdminAuth } from '@/composables/useAdminAuth'
 import AdminLogin from './AdminLogin.vue'
+import TextFormatHint from './TextFormatHint.vue'
 import { Icon } from '@iconify/vue'
 
 const { isAuthenticated } = useAdminAuth()

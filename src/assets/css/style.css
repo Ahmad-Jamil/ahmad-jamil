@@ -5,71 +5,109 @@
 @layer base {
   html {
     scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
   }
 
   body {
     @apply font-sans bg-app-bg text-app-text antialiased;
+    font-feature-settings: "ss01", "cv11";
   }
 
   ::selection {
-    background: rgba(37, 99, 235, 0.18);
+    background: rgba(14, 94, 88, 0.18);
+  }
+
+  :focus-visible {
+    outline: 2px solid theme("colors.app.brand");
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
   }
 }
 
 @layer components {
   .ui-container {
-    @apply w-full max-w-7xl mx-auto px-4 sm:px-6;
+    @apply w-full max-w-page mx-auto px-5 sm:px-8;
   }
 
   .ui-page {
-    @apply min-h-screen pt-32 pb-24;
+    @apply min-h-screen pt-28 sm:pt-32 pb-24;
   }
 
   .ui-section {
     @apply space-y-8;
   }
 
+  /* Small sentence-case context line (used sparingly, mostly in admin). */
   .ui-eyebrow {
-    @apply inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-app-brand/10 border border-app-border text-app-brand text-[11px] font-semibold uppercase tracking-[0.22em];
+    @apply inline-flex items-center gap-2 text-sm font-semibold text-app-text;
   }
 
   .ui-h1 {
-    @apply text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tight leading-[1.05];
+    @apply font-display text-[2.75rem] sm:text-6xl font-medium tracking-[-0.02em] leading-[1.02] text-app-text;
   }
 
   .ui-h2 {
-    @apply text-2xl sm:text-3xl font-bold tracking-tight leading-tight;
+    @apply font-display text-[1.75rem] sm:text-[2.125rem] font-medium tracking-[-0.01em] leading-tight text-app-text;
+  }
+
+  .ui-h3 {
+    @apply text-lg font-semibold tracking-tight text-app-text;
   }
 
   .ui-lead {
-    @apply text-base sm:text-lg text-app-textMuted leading-relaxed;
+    @apply text-lg text-app-textMuted leading-relaxed max-w-[62ch];
+  }
+
+  .ui-meta {
+    @apply text-sm text-app-textMuted tabular-nums;
+  }
+
+  /* Section with its title in a left rail on wide screens. */
+  .ui-rail-section {
+    @apply grid gap-8 lg:grid-cols-[14rem_1fr] lg:gap-16 py-14 sm:py-16 border-t border-app-border;
+  }
+
+  .ui-rail-title {
+    @apply ui-h2 lg:text-[1.625rem] lg:sticky lg:top-28 self-start;
   }
 
   .ui-card {
-    @apply bg-app-surface border border-app-border rounded-xl shadow-soft;
+    @apply bg-app-surface border border-app-border rounded-xl;
   }
 
   .ui-card-hover {
-    @apply hover:border-slate-300 transition-colors duration-200;
+    @apply transition-colors duration-200 hover:border-[#C4C6C1];
+  }
+
+  .ui-link {
+    @apply font-medium text-app-brand underline decoration-app-brand/30 underline-offset-4 hover:decoration-app-brand transition-colors;
   }
 
   .ui-field-label {
-    @apply text-sm font-medium text-slate-700;
+    @apply block text-sm font-medium text-app-text;
   }
 
   .ui-input {
-    @apply w-full bg-white border border-app-border rounded-lg px-4 py-3 text-slate-900 placeholder:text-slate-400
+    @apply w-full bg-white border border-app-border rounded-lg px-4 py-3 text-app-text placeholder:text-[#8A8F99]
       focus:border-app-brand focus:ring-2 focus:ring-app-brand/15 outline-none transition-shadow;
   }
 
   .ui-textarea {
-    @apply w-full bg-white border border-app-border rounded-lg px-4 py-3 text-slate-900 placeholder:text-slate-400
-      leading-relaxed focus:border-app-brand focus:ring-2 focus:ring-app-brand/15 outline-none transition-shadow resize-none;
+    @apply ui-input leading-relaxed resize-none;
   }
 
   .ui-btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg px-5 py-3 text-sm font-semibold
-      transition-colors focus:outline-none focus:ring-2 focus:ring-app-brand/25 focus:ring-offset-2 focus:ring-offset-app-bg disabled:opacity-60 disabled:pointer-events-none;
+    @apply inline-flex items-center justify-center gap-2 rounded-lg px-5 py-3 text-[0.9375rem] font-medium
+      transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-app-brand/40 focus-visible:ring-offset-2 focus-visible:ring-offset-app-bg disabled:opacity-60 disabled:pointer-events-none;
   }
 
   .ui-btn-primary {
@@ -77,27 +115,46 @@
   }
 
   .ui-btn-ghost {
-    @apply ui-btn bg-white border border-app-border text-slate-800 hover:bg-app-muted;
+    @apply ui-btn bg-white border border-app-border text-app-text hover:border-[#C4C6C1] hover:bg-app-muted/60;
   }
 
   .ui-pill {
-    @apply inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-app-muted text-slate-700 border border-app-border;
+    @apply inline-flex items-center px-2.5 py-1 rounded-md text-[0.8125rem] font-medium bg-app-muted text-[#3A3F49];
+  }
+
+  /* Marks copy that still needs real content from the site owner. */
+  .ui-todo {
+    @apply rounded bg-amber-100/70 px-1 text-amber-900;
   }
 }
 
 @layer utilities {
-  .animate-fade-in-up {
-    animation: fadeInUp 0.6s ease-out forwards;
+  /* One orchestrated page-load sequence: children of .reveal animate in order. */
+  .reveal > * {
+    opacity: 0;
+    animation: reveal 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+  }
+  .reveal > *:nth-child(1) { animation-delay: 0.05s; }
+  .reveal > *:nth-child(2) { animation-delay: 0.15s; }
+  .reveal > *:nth-child(3) { animation-delay: 0.25s; }
+  .reveal > *:nth-child(4) { animation-delay: 0.35s; }
+  .reveal > *:nth-child(5) { animation-delay: 0.45s; }
+  .reveal > *:nth-child(6) { animation-delay: 0.55s; }
+
+  @keyframes reveal {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: none; }
   }
 
-  @keyframes fadeInUp {
-    from {
-      opacity: 0;
-      transform: translateY(20px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
+  /* Kept for any older markup that still uses it. */
+  .animate-fade-in-up {
+    animation: reveal 0.6s ease-out forwards;
   }
+}
+
+@media print {
+  nav, footer, .no-print { display: none !important; }
+  .ui-page { padding-top: 0 !important; }
+  body { background: #fff; }
+  .ui-card { border: 0; }
 }

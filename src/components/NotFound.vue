@@ -1,8 +1,11 @@
 <template>
-  <section class="flex flex-col items-center justify-center min-h-[60vh] text-center space-y-6">
-    <p class="text-sm text-app-brand font-medium">404</p>
-    <h1 class="ui-h1">Page not found.</h1>
-    <p class="ui-lead max-w-md">The page you are looking for doesn't exist or has moved.</p>
-    <router-link to="/" class="ui-btn-primary">Back to home</router-link>
+  <section class="min-h-[55vh] flex flex-col justify-center max-w-2xl space-y-6">
+    <p class="ui-meta">404</p>
+    <h1 class="ui-h1">This page doesn't exist.</h1>
+    <p class="ui-lead">The link may be old, or the address mistyped.</p>
+    <div class="flex gap-3">
+      <router-link to="/" class="ui-btn-primary">Go to the home page</router-link>
+      <router-link to="/projects" class="ui-btn-ghost">See projects</router-link>
+    </div>
   </section>
 </template>

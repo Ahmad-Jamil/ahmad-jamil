@@ -1,309 +1,151 @@
 <template>
-  <div class="space-y-16">
-      
-      <!-- Header Section -->
-      <section class="text-center space-y-10">
-        <div class="ui-eyebrow mx-auto">
-          Curriculum Vitae
-        </div>
-        <h1 class="ui-h1">
-          Professional <br/>
-          <span class="text-app-brand">Resume.</span>
-        </h1>
-        <p class="ui-lead max-w-2xl mx-auto">
-          A deep dive into my journey as a digital architect, engineering scalable systems from Nicosia to the world.
+  <div>
+    <header class="reveal flex flex-col gap-8 sm:flex-row sm:items-end sm:justify-between pb-12 sm:pb-16">
+      <div class="space-y-4 max-w-3xl">
+        <h1 class="ui-h1">Experience</h1>
+        <p class="ui-lead">
+          {{ PROFILE.role }} in {{ PROFILE.location }}. The full resume, also available as a PDF.
         </p>
-        
-        <div class="flex justify-center pt-8">
-           <button @click="downloadPDF"
-                class="ui-btn-primary px-6 py-3 relative">
-             <Icon icon="ph:file-pdf-duotone" class="text-xl" />
-             <span>Download Full PDF</span>
-             <div class="absolute -top-2.5 -right-2.5 h-9 w-9 bg-white rounded-full flex items-center justify-center text-app-brand border border-app-border shadow-soft">
-                <Icon icon="ph:arrow-down-bold" class="text-sm text-app-brand" />
-             </div>
-          </button>
-        </div>
-      </section>
-
-      <!-- Main Layout Grid -->
-      <div class="grid lg:grid-cols-12 gap-16">
-        
-        <!-- Left Sidebar: Identity & Linguistics -->
-        <aside class="lg:col-span-4 space-y-12">
-          
-          <!-- Contact Interface -->
-          <div class="ui-card ui-card-hover p-8 sm:p-10 space-y-8">
-            <h2 class="text-sm font-semibold text-slate-700 flex items-center gap-3">
-              <span class="h-[2px] w-8 bg-app-brand rounded-full"></span>
-              Contact
-            </h2>
-            <div class="space-y-8">
-              <div class="flex items-start gap-6 group/item">
-                 <div class="h-12 w-12 bg-app-muted border border-app-border flex items-center justify-center rounded-xl">
-                    <Icon icon="ph:phone-duotone" class="text-xl text-slate-500" />
-                 </div>
-                 <div>
-                   <p class="text-xs text-slate-500">Mobile</p>
-                   <p class="text-slate-900 font-semibold tracking-tight">{{ resumeObject.phonePrefix }} {{ resumeObject.mobileNumber }}</p>
-                 </div>
-              </div>
-              <div class="flex items-start gap-6 group/item">
-                 <div class="h-12 w-12 bg-app-muted border border-app-border flex items-center justify-center rounded-xl">
-                    <Icon icon="ph:envelope-duotone" class="text-xl text-slate-500" />
-                 </div>
-                 <div class="overflow-hidden">
-                   <p class="text-xs text-slate-500">Email</p>
-                   <p class="text-slate-900 font-semibold tracking-tight truncate">{{ resumeObject.email }}</p>
-                 </div>
-              </div>
-              <div class="flex items-start gap-6 group/item">
-                 <div class="h-12 w-12 bg-app-muted border border-app-border flex items-center justify-center rounded-xl">
-                    <Icon icon="ph:map-pin-duotone" class="text-xl text-slate-500" />
-                 </div>
-                 <div>
-                   <p class="text-xs text-slate-500">Location</p>
-                   <p class="text-slate-900 font-semibold tracking-tight">{{ resumeObject.city }}, {{ resumeObject.country }}</p>
-                 </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Language Modules -->
-          <div class="ui-card ui-card-hover p-8 sm:p-10 space-y-8">
-            <h2 class="text-sm font-semibold text-slate-700 flex items-center gap-3">
-              <span class="h-[2px] w-8 bg-app-brand rounded-full"></span>
-              Languages
-            </h2>
-            <div class="space-y-8">
-              <div v-for="(lang, i) in resumeObject.languages" :key="i" class="space-y-4">
-                <div class="flex justify-between items-end">
-                   <span class="text-slate-900 font-semibold tracking-tight">{{ lang.name }}</span>
-                   <span class="text-xs font-medium text-app-brand">{{ lang.level }}</span>
-                </div>
-                <div class="h-2 w-full bg-app-muted overflow-hidden rounded-full">
-                   <div class="h-full bg-app-brand transition-all duration-500" :style="{ width: lang.level === 'Native' ? '100%' : '80%' }"></div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </aside>
-
-        <!-- Main Workspace: Summary & Logs -->
-        <div class="lg:col-span-8 space-y-24">
-          
-          <!-- Abstract -->
-          <section class="ui-card p-8 sm:p-10 border-l-4 border-app-brand">
-            <h2 class="text-sm font-semibold text-slate-700 mb-6">Professional Abstract</h2>
-            <div class="text-slate-700 leading-relaxed whitespace-pre-line">
-              {{ resumeObject.aboutMe }}
-            </div>
-          </section>
-
-          <!-- System Logs: Experience -->
-          <section class="space-y-16">
-            <div class="space-y-2">
-              <div class="ui-eyebrow">Work Experience</div>
-              <h2 class="ui-h2">Career Modules</h2>
-            </div>
-            <div class="space-y-8 relative border-l border-app-border pl-10 ml-4">
-              <div v-for="(exp, i) in resumeObject.experiences" :key="i"
-                   class="relative group">
-                <!-- Timeline Node -->
-                <div class="absolute -left-[50px] top-3 h-6 w-6 rounded-full bg-app-bg border-2 border-app-border flex items-center justify-center">
-                   <div class="h-2 w-2 rounded-full bg-app-brand/60"></div>
-                </div>
-
-                <div class="ui-card ui-card-hover p-8 sm:p-10">
-                  <div class="flex flex-col md:flex-row md:items-start justify-between gap-6 mb-6">
-                    <div>
-                      <h3 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
-                        {{ exp.jobTitle }}
-                      </h3>
-                      <p class="text-app-brand font-medium text-sm mt-2">
-                        {{ exp.companyName }}
-                      </p>
-                    </div>
-                    <div class="px-4 py-2 bg-app-muted border border-app-border text-slate-600 text-xs font-medium rounded-full whitespace-nowrap">
-                      {{ exp.startDate }} — {{ exp.endDate }}
-                    </div>
-                  </div>
-                  <p class="text-slate-600 leading-relaxed">
-                    {{ exp.summary }}
-                  </p>
-                </div>
-              </div>
-            </div>
-          </section>
-
-          <!-- Educational Foundations -->
-          <section class="space-y-16">
-            <div class="space-y-2">
-              <div class="ui-eyebrow">Foundations</div>
-              <h2 class="ui-h2">Education</h2>
-            </div>
-            <div class="grid gap-8">
-              <div v-for="(edu, i) in resumeObject.education" :key="i"
-                   class="ui-card ui-card-hover p-8 sm:p-10">
-                <div class="flex items-start gap-10">
-                  <div class="h-16 w-16 bg-app-muted border border-app-border flex items-center justify-center shrink-0 rounded-xl">
-                    <Icon icon="ph:graduation-cap-duotone" class="text-3xl text-slate-600" />
-                  </div>
-                  <div class="space-y-4">
-                    <h3 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
-                      {{ edu.degree }}
-                    </h3>
-                    <p class="text-slate-600 font-medium text-sm">{{ edu.university }}</p>
-                    <div class="inline-block mt-2 text-app-brand font-semibold">
-                      {{ edu.date }}
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </section>
-
-          <!-- Technical Arsenal: Grid -->
-          <section class="space-y-16">
-            <div class="text-center space-y-4">
-              <div class="ui-eyebrow mx-auto">Capabilities</div>
-              <h2 class="ui-h2">Skill Architecture</h2>
-            </div>
-            <div class="grid md:grid-cols-2 gap-8">
-              <div v-for="(category, index) in skills" :key="index"
-                   class="ui-card ui-card-hover p-8">
-                <p class="text-sm font-semibold text-slate-700 mb-6 flex items-center gap-3">
-                   <span class="h-1 w-8 bg-app-brand rounded-full"></span>
-                   {{ getCategoryName(category) }}
-                </p>
-                <div class="flex flex-wrap gap-3">
-                  <span v-for="(skill, skillIndex) in getCategoryItems(category)" :key="skillIndex"
-                        class="ui-pill">
-                    {{ skill }}
-                  </span>
-                </div>
-              </div>
-            </div>
-          </section>
-
-        </div>
       </div>
+      <div class="flex gap-3 no-print">
+        <button type="button" class="ui-btn-primary" :disabled="downloading" @click="download">
+          <Icon icon="ph:download-simple-bold" class="h-4 w-4" aria-hidden="true" />
+          {{ downloading ? 'Preparing…' : 'Download PDF' }}
+        </button>
+        <button type="button" class="ui-btn-ghost" @click="print">
+          <Icon icon="ph:printer" class="h-4 w-4" aria-hidden="true" />
+          Print
+        </button>
+      </div>
+    </header>
+
+    <p v-if="state === 'error'" class="text-app-textMuted pb-10">
+      The resume could not be loaded. <button type="button" class="ui-link" @click="reload">Try again</button>
+    </p>
+
+    <div class="grid gap-12 lg:grid-cols-[16rem_1fr] lg:gap-16 border-t border-app-border pt-12">
+      <!-- Side rail -->
+      <aside class="space-y-10 lg:sticky lg:top-28 self-start">
+        <section aria-labelledby="contact-title" class="space-y-4">
+          <h2 id="contact-title" class="font-medium">Contact</h2>
+          <dl class="space-y-3 text-[0.9375rem]">
+            <div v-if="email">
+              <dt class="text-app-textMuted text-sm">Email</dt>
+              <dd><a :href="`mailto:${email}`" class="ui-link break-all">{{ email }}</a></dd>
+            </div>
+            <div v-if="phone">
+              <dt class="text-app-textMuted text-sm">Phone</dt>
+              <dd><a :href="`tel:${phone.replace(/\s/g, '')}`" class="hover:text-app-brand">{{ phone }}</a></dd>
+            </div>
+            <div v-if="location">
+              <dt class="text-app-textMuted text-sm">Location</dt>
+              <dd>{{ location }}</dd>
+            </div>
+            <div v-if="PROFILE.linkedin">
+              <dt class="text-app-textMuted text-sm">LinkedIn</dt>
+              <dd><a :href="PROFILE.linkedin" target="_blank" rel="noopener" class="ui-link">Profile</a></dd>
+            </div>
+          </dl>
+        </section>
+
+        <section v-if="resume.languages.length" aria-labelledby="lang-title" class="space-y-4">
+          <h2 id="lang-title" class="font-medium">Languages</h2>
+          <ul class="space-y-2 text-[0.9375rem]">
+            <li v-for="(lang, i) in resume.languages" :key="i" class="flex justify-between gap-4">
+              <span>{{ lang.name }}</span>
+              <span class="text-app-textMuted">{{ lang.level }}</span>
+            </li>
+          </ul>
+        </section>
+
+        <section v-if="resume.certificates.length" aria-labelledby="cert-title" class="space-y-4">
+          <h2 id="cert-title" class="font-medium">Certificates</h2>
+          <ul class="space-y-3 text-[0.9375rem]">
+            <li v-for="(c, i) in resume.certificates" :key="i">
+              <p>{{ c.name }}</p>
+              <p class="ui-meta">{{ c.date }}</p>
+            </li>
+          </ul>
+        </section>
+      </aside>
+
+      <!-- Main column -->
+      <div class="space-y-16 min-w-0">
+        <section v-if="resume.aboutMe" aria-labelledby="summary-title" class="space-y-4">
+          <h2 id="summary-title" class="ui-h2">Summary</h2>
+          <FormattedText :text="resume.aboutMe" class="text-lg leading-[1.7] text-[#2B2F37] max-w-[65ch]" />
+        </section>
+
+        <section aria-labelledby="roles-title" class="space-y-2">
+          <h2 id="roles-title" class="ui-h2 pb-4">Roles</h2>
+          <p v-if="state === 'loading' || state === 'idle'" class="text-app-textMuted">Loading…</p>
+          <article
+            v-for="(exp, i) in resume.experiences"
+            :key="i"
+            class="grid sm:grid-cols-[10rem_1fr] gap-x-6 gap-y-1 py-6 border-t border-app-border break-inside-avoid"
+          >
+            <p class="ui-meta pt-0.5">{{ exp.startDate }} – {{ exp.endDate || 'Present' }}</p>
+            <div class="space-y-3">
+              <div>
+                <h3 class="ui-h3">{{ exp.jobTitle }}</h3>
+                <p class="text-app-textMuted">{{ exp.companyName }}</p>
+              </div>
+              <FormattedText v-if="exp.summary" :text="exp.summary" class="leading-relaxed text-[#3A3F49] max-w-[65ch]" />
+            </div>
+          </article>
+        </section>
+
+        <section v-if="resume.education.length" aria-labelledby="edu-title" class="space-y-2">
+          <h2 id="edu-title" class="ui-h2 pb-4">Education</h2>
+          <article
+            v-for="(edu, i) in resume.education"
+            :key="i"
+            class="grid sm:grid-cols-[10rem_1fr] gap-x-6 gap-y-1 py-6 border-t border-app-border"
+          >
+            <p class="ui-meta pt-0.5">{{ edu.date }}</p>
+            <div>
+              <h3 class="ui-h3">{{ edu.degree }}</h3>
+              <p class="text-app-textMuted">{{ edu.university }}</p>
+            </div>
+          </article>
+        </section>
+
+        <section v-if="resume.skills.length" aria-labelledby="skills-title" class="space-y-2">
+          <h2 id="skills-title" class="ui-h2 pb-4">Skills</h2>
+          <dl class="divide-y divide-app-border border-y border-app-border">
+            <div v-for="(cat, i) in resume.skills" :key="i" class="grid sm:grid-cols-[10rem_1fr] gap-2 sm:gap-6 py-5">
+              <dt class="font-medium">{{ formatCategoryName(cat.category) }}</dt>
+              <dd>
+                <ul class="flex flex-wrap gap-2">
+                  <li v-for="(s, j) in cat.skills" :key="j" class="ui-pill">{{ s }}</li>
+                </ul>
+              </dd>
+            </div>
+          </dl>
+        </section>
+      </div>
+    </div>
   </div>
 </template>
 
 <script setup>
-import { computed, onMounted, ref } from 'vue';
-import { Icon } from '@iconify/vue';
-import { API_ENDPOINTS } from '@/config/api';
+import { computed } from 'vue'
+import { Icon } from '@iconify/vue'
+import { PROFILE } from '@/config/profile'
+import { useResume, formatCategoryName } from '@/composables/usePortfolio'
+import FormattedText from './FormattedText.vue'
+import { useCvDownload } from '@/composables/useCvDownload'
 
-const resumeObject = ref({
-  phonePrefix: '',
-  mobileNumber: '',
-  email: '',
-  city: '',
-  country: '',
-  aboutMe: '',
-  languages: [],
-  experiences: [],
-  education: [],
-  skills: [],
-});
+const { resume, state, reload } = useResume()
+const { downloading, download } = useCvDownload()
 
-const fetchResume = async () => {
-  try {
-    const response = await fetch(API_ENDPOINTS.RESUME);
+const email = computed(() => resume.value.email || PROFILE.email)
+const phone = computed(() =>
+  [resume.value.phonePrefix, resume.value.mobileNumber].filter(Boolean).join(' ') || PROFILE.phone
+)
+const location = computed(() =>
+  [resume.value.city, resume.value.country].filter(Boolean).join(', ') || PROFILE.location
+)
 
-    if (response.ok) {
-      const data = await response.json();
-      console.log("FULL API RESPONSE:", data);
-      // Handle array or single object
-      const resume = Array.isArray(data) ? (data[0] || {}) : (data || {});
-
-      // Keep critical fields available even if older documents use different keys.
-      resume.email = resume.email || resume.emailAddress || resume.mail || '';
-      resume.languages = Array.isArray(resume.languages) ? resume.languages : [];
-      resume.experiences = Array.isArray(resume.experiences) ? resume.experiences : [];
-      resume.education = Array.isArray(resume.education) ? resume.education : [];
-      resume.skills = normalizeSkills(resume.skills);
-
-      resumeObject.value = resume;
-      console.log("RAW API SKILLS:", resume.skills);
-
-    } else {
-      console.error('Failed to fetch resume.', {
-        url: API_ENDPOINTS.RESUME,
-        status: response.status,
-        statusText: response.statusText,
-      });
-    }
-  } catch (error) {
-    console.error('Failed to fetch resume (network error).', { url: API_ENDPOINTS.RESUME, error });
-  }
-};
-
-onMounted(fetchResume);
-
-const skills = computed(() => resumeObject.value?.skills || []);
-const normalizeSkillItems = (raw) => {
-  if (!Array.isArray(raw)) return [];
-  return raw
-    .map((s) => {
-      if (typeof s === 'string') return s.trim();
-      if (s && typeof s === 'object') return String(s.name || s.skill || '').trim();
-      return '';
-    })
-    .filter(Boolean);
-};
-
-const normalizeSkills = (rawSkills) => {
-  if (!Array.isArray(rawSkills)) return [];
-  return rawSkills
-    .map((item) => {
-      if (!item || typeof item !== 'object') return null;
-
-      if ('category' in item) {
-        // Some legacy/broken records may keep useful keys besides category/skills.
-        // If category is the placeholder "skills" and list is empty, try recovery.
-        const directSkills = normalizeSkillItems(item.skills);
-        if (String(item.category || '').trim().toLowerCase() === 'skills' && directSkills.length === 0) {
-          const backupKey = Object.keys(item).find(
-            (k) => !['_id', 'category', 'skills', '__v'].includes(k) && Array.isArray(item[k])
-          );
-          if (backupKey) {
-            return {
-              category: String(backupKey).trim(),
-              skills: normalizeSkillItems(item[backupKey]),
-            };
-          }
-        }
-        return {
-          category: String(item.category || '').trim(),
-          skills: directSkills,
-        };
-      }
-
-      const categoryKey = Object.keys(item).find((key) => key !== '_id');
-      if (!categoryKey) return null;
-      return {
-        category: String(categoryKey).trim(),
-        skills: normalizeSkillItems(item[categoryKey]),
-      };
-    })
-    .filter((x) => x && x.category && Array.isArray(x.skills) && x.skills.length > 0);
-};
-
-const formatCategoryName = (name) =>
-  String(name || '')
-    .replace(/_/g, ' ')
-    .replace(/\b\w/g, (c) => c.toUpperCase());
-
-const getCategoryName = (category) => formatCategoryName(category.category);
-
-const getCategoryItems = (category) => category.skills || [];
-
-// Load pdf-lib only when the user actually downloads the PDF.
-const downloadPDF = async () => {
-  const { default: createResumePDFODFLib } = await import('../js/resumePDFGeneratorODFLib');
-  return createResumePDFODFLib(resumeObject.value);
-};
+const print = () => window.print()
 </script>

@@ -13,7 +13,7 @@
           </div>
           <h1 class="ui-h1">
             Admin <br/>
-            <span class="text-app-brand">References.</span>
+            <span>References</span>
           </h1>
           <p class="ui-lead max-w-2xl mx-auto">
             Managing the endorsement ledger and MongoDB data modules.
@@ -38,12 +38,12 @@
 
         <!-- Feedback Modules -->
         <transition name="fade">
-          <div v-if="pageSuccess" class="p-6 bg-[#00FF9C]/10 border border-[#00FF9C]/30 text-[#00FF9C] font-black uppercase text-[10px] tracking-[0.3em] rounded-sm italic">
+          <div v-if="pageSuccess" class="p-4 rounded-lg bg-app-brandSoft text-app-text font-medium">
             Success: {{ pageSuccess }}
           </div>
         </transition>
         <transition name="fade">
-          <div v-if="pageError" class="p-6 bg-red-500/10 border border-red-500/30 text-red-500 font-black uppercase text-[10px] tracking-[0.3em] rounded-sm italic">
+          <div v-if="pageError" class="p-4 rounded-lg bg-red-50 text-red-800 font-medium">
             System Error: {{ pageError }}
           </div>
         </transition>

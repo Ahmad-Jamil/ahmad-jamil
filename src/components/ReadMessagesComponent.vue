@@ -12,7 +12,7 @@
           </div>
           <h1 class="ui-h1">
             Incoming <br/>
-            <span class="text-app-brand">Messages.</span>
+            <span>Messages</span>
           </h1>
           <p class="ui-lead max-w-2xl mx-auto">
             Managing secure communication modules and external visitor inquiries.
@@ -22,7 +22,7 @@
         <div class="space-y-8 max-w-4xl mx-auto">
           <div class="flex items-center justify-between px-2 pb-4 border-b border-app-border">
              <span class="text-sm text-slate-600">Messages: {{ messages.length }}</span>
-             <span class="text-sm text-app-brand font-medium">Authenticated</span>
+             <span class="text-sm font-medium text-app-text">Signed in</span>
           </div>
 
           <p v-if="authError" class="text-red-700 text-sm text-center" role="alert">{{ authError }}</p>
