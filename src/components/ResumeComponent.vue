@@ -193,7 +193,6 @@
 
 <script setup>
 import { computed, onMounted, ref } from 'vue';
-import createResumePDFODFLib from '../js/resumePDFGeneratorODFLib';
 import { Icon } from '@iconify/vue';
 import { API_ENDPOINTS } from '@/config/api';
 
@@ -302,5 +301,9 @@ const getCategoryName = (category) => formatCategoryName(category.category);
 
 const getCategoryItems = (category) => category.skills || [];
 
-const downloadPDF = () => createResumePDFODFLib(resumeObject.value);
+// Load pdf-lib only when the user actually downloads the PDF.
+const downloadPDF = async () => {
+  const { default: createResumePDFODFLib } = await import('../js/resumePDFGeneratorODFLib');
+  return createResumePDFODFLib(resumeObject.value);
+};
 </script>

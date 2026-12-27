@@ -2,53 +2,7 @@
   <div class="space-y-16">
       
       <!-- Authentication Interface -->
-      <div v-if="!isAuthenticated" class="flex justify-center items-center min-h-[70vh]">
-        <div class="w-full max-w-md ui-card p-8 sm:p-10 relative overflow-hidden">
-          <div class="absolute top-0 left-0 w-full h-1 bg-app-brand/60"></div>
-          
-          <div class="text-center mb-10 space-y-4">
-            <div class="inline-flex items-center justify-center h-16 w-16 bg-app-muted border border-app-border rounded-2xl mb-4">
-              <Icon icon="ph:shield-check-duotone" class="text-3xl text-app-brand" />
-            </div>
-            <h3 class="text-2xl font-bold text-slate-900 tracking-tight">Admin access</h3>
-            <p class="text-sm text-slate-600">Login to edit resume content.</p>
-          </div>
-
-          <form @submit.prevent="authenticateUser" class="space-y-8">
-            <div class="space-y-2">
-              <label for="username" class="ui-field-label">Username</label>
-              <input
-                id="username"
-                v-model="credentials.username"
-                type="text"
-                placeholder="UID-0000"
-                class="ui-input"
-              />
-            </div>
-            <div class="space-y-2">
-              <label for="password" class="ui-field-label">Password</label>
-              <input
-                id="password"
-                v-model="credentials.password"
-                type="password"
-                placeholder="••••••••"
-                class="ui-input"
-              />
-            </div>
-            <div class="pt-4">
-              <button
-                type="submit"
-                class="ui-btn-primary w-full"
-              >
-                Sign in
-              </button>
-            </div>
-          </form>
-          <p v-if="authError" class="text-red-700 text-sm text-center mt-6">
-            Error: {{ authError }}
-          </p>
-        </div>
-      </div>
+      <AdminLogin v-if="!isAuthenticated" subtitle="Login to edit resume content." />
 
       <!-- ADMIN CONTENT -->
       <div v-else class="space-y-24 w-full">
@@ -282,15 +236,14 @@
 </template>
 
 <script setup>
-import { onMounted, ref } from 'vue'
+import { ref, watch } from 'vue'
 import { API_ENDPOINTS } from '@/config/api'
+import { api } from '@/composables/useApi'
+import { useAdminAuth } from '@/composables/useAdminAuth'
+import AdminLogin from './AdminLogin.vue'
 import { Icon } from '@iconify/vue'
 
-const ADMIN_SESSION_KEY = 'portfolio_admin_authed'
-
-const credentials = ref({ username: '', password: '' })
-const authError = ref('')
-const isAuthenticated = ref(sessionStorage.getItem(ADMIN_SESSION_KEY) === 'true')
+const { isAuthenticated } = useAdminAuth()
 
 const pageError = ref('')
 const pageSuccess = ref('')
@@ -366,43 +319,14 @@ const normalizeResume = (data = {}) => ({
   certificates: (Array.isArray(data?.certificates) ? data.certificates : []).map((c) => ({ _key: key(), name: c?.name || '', date: c?.date || '' })),
 })
 
-const authenticateUser = async () => {
-  try {
-    const response = await fetch(API_ENDPOINTS.AUTH, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(credentials.value),
-    })
-
-    if (!response.ok) {
-      authError.value = response.status === 401 ? 'Invalid username or password.' : 'Authentication failed.'
-      return
-    }
-
-    isAuthenticated.value = true
-    sessionStorage.setItem(ADMIN_SESSION_KEY, 'true')
-    authError.value = ''
-    await refresh()
-  } catch (error) {
-    console.error(error)
-    authError.value = 'Cannot connect to server. Please check your connection.'
-  }
-}
-
 const refresh = async () => {
   pageError.value = ''
   pageSuccess.value = ''
   try {
-    const res = await fetch(API_ENDPOINTS.RESUME)
-    if (!res.ok) {
-      pageError.value = `Failed to fetch resume. (${res.status})`
-      return
-    }
-    const data = await res.json()
+    const data = await api(API_ENDPOINTS.RESUME, { query: { fresh: 1 } })
     form.value = normalizeResume(data || {})
   } catch (e) {
-    console.error(e)
-    pageError.value = 'Failed to fetch resume (network error).'
+    pageError.value = `Failed to fetch resume. ${e.message}`
   }
 }
 
@@ -441,25 +365,13 @@ const save = async () => {
   }
 
   try {
-    const res = await fetch(API_ENDPOINTS.RESUME, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-    })
-    if (!res.ok) {
-      const text = await res.text().catch(() => '')
-      pageError.value = `Failed to save resume. (${res.status}) ${text}`
-      return
-    }
+    await api(API_ENDPOINTS.RESUME, { method: 'POST', body: payload })
     pageSuccess.value = 'Saved successfully.'
     await refresh()
   } catch (e) {
-    console.error(e)
-    pageError.value = 'Failed to save (network error).'
+    pageError.value = `Failed to save resume. ${e.message}`
   }
 }
 
-onMounted(() => {
-  if (isAuthenticated.value) refresh()
-})
+watch(isAuthenticated, (v) => { if (v) refresh() }, { immediate: true })
 </script>

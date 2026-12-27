@@ -92,7 +92,6 @@
 <script setup>
 import { ref, onMounted, onUnmounted, nextTick, watch } from 'vue'
 import { useRoute } from 'vue-router'
-// import iconImage from '@/assets/images/personal/ajIcon.png'
 
 //const icon = ref(iconImage)
 

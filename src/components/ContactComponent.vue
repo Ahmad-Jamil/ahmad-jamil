@@ -64,20 +64,22 @@
             
             <!-- Feedback Modules -->
             <transition name="fade">
-              <div v-if="successMessage" class="mb-8 p-5 bg-app-accent/10 border border-app-accent/25 rounded-lg text-slate-900 font-medium flex items-center gap-4">
+              <div v-if="successMessage" role="status" aria-live="polite" class="mb-8 p-5 bg-app-accent/10 border border-app-accent/25 rounded-lg text-slate-900 font-medium flex items-center gap-4">
                 <Icon icon="ph:check-circle-fill" class="text-3xl shrink-0" />
                 <span class="text-sm">Success: {{ successMessage }}</span>
               </div>
             </transition>
             
             <transition name="fade">
-              <div v-if="errorMessage" class="mb-8 p-5 bg-red-500/10 border border-red-500/25 rounded-lg text-red-700 font-medium flex items-center gap-4">
+              <div v-if="errorMessage" role="alert" class="mb-8 p-5 bg-red-500/10 border border-red-500/25 rounded-lg text-red-700 font-medium flex items-center gap-4">
                 <Icon icon="ph:warning-circle-fill" class="text-3xl shrink-0" />
                 <span class="text-sm">Error: {{ errorMessage }}</span>
               </div>
             </transition>
 
-            <form class="space-y-8">
+            <form class="space-y-8" @submit.prevent="sendMessage">
+              <!-- Honeypot: hidden from people, bots fill it in -->
+              <input v-model="website" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="hidden" />
               <!-- Name -->
               <div class="space-y-4">
                 <label for="senderName" class="ui-field-label">Name</label>
@@ -85,6 +87,8 @@
                   v-model="senderName"
                   id="senderName"
                   type="text"
+                  maxlength="100"
+                  autocomplete="name"
                   placeholder="SOURCE NAME"
                   class="ui-input"
                   required
@@ -110,10 +114,11 @@
 
               <!-- Submit -->
               <button
-                @click.prevent="sendMessage"
-                class="ui-btn-primary w-full py-3.5"
+                type="submit"
+                :disabled="sending"
+                class="ui-btn-primary w-full py-3.5 disabled:opacity-60 disabled:cursor-not-allowed"
               >
-                <span>Dispatch Message</span>
+                <span>{{ sending ? 'Sending…' : 'Dispatch Message' }}</span>
                 <Icon icon="ph:paper-plane-right-fill" class="h-5 w-5" />
               </button>
             </form>
@@ -129,42 +134,46 @@
 import { ref } from 'vue';
 import { Icon } from '@iconify/vue';
 import { API_ENDPOINTS } from '@/config/api';
+import { api, ApiError } from '@/composables/useApi';
 
 const senderName = ref('');
 const message = ref('');
+const website = ref(''); // honeypot
+const sending = ref(false);
 const successMessage = ref('');
 const errorMessage = ref('');
 
 const sendMessage = async () => {
-  const newMessage = {
-    name: senderName.value,
-    message: message.value,
-    datetime: new Date().toISOString().slice(0, 19).replace('T', ' '),
-  };
+  if (sending.value) return;
+  const name = senderName.value.trim();
+  const text = message.value.trim();
+  if (!name || !text) {
+    errorMessage.value = 'Please enter your name and a message.';
+    successMessage.value = '';
+    return;
+  }
 
+  sending.value = true;
   try {
-    const response = await fetch(API_ENDPOINTS.MESSAGES, {
+    await api(API_ENDPOINTS.MESSAGES, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(newMessage),
+      body: { name, message: text, website: website.value },
     });
-
-    if (response.ok) {
-      senderName.value = '';
-      message.value = '';
-      successMessage.value = 'Thank you! I will respond to your message as soon as possible.';
-      errorMessage.value = '';
+    senderName.value = '';
+    message.value = '';
+    successMessage.value = 'Thank you! I will respond to your message as soon as possible.';
+    errorMessage.value = '';
+  } catch (error) {
+    successMessage.value = '';
+    if (error instanceof ApiError && error.status === 429) {
+      errorMessage.value = 'Too many messages. Please try again later.';
+    } else if (error instanceof ApiError && error.status === 0) {
+      errorMessage.value = error.message;
     } else {
       errorMessage.value = 'Oops! Something went wrong, please try again.';
-      successMessage.value = '';
     }
-  } catch (error) {
-    console.error(error);
-    errorMessage.value =
-      error.message === 'Failed to fetch' || error.code === 'ERR_NETWORK' || error.name === 'TypeError'
-        ? 'Cannot connect to server. Please check your connection or contact support.'
-        : 'Oops! Something went wrong, please try again.';
-    successMessage.value = '';
+  } finally {
+    sending.value = false;
   }
 };
 </script>
