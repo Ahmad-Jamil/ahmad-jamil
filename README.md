@@ -31,9 +31,10 @@ Never commit `.env`. See `.env.example`.
 ## Development
 ```
 npm install
-vercel link && vercel env pull .env.local   # once
-vercel dev                                  # API + functions on :3000
+cp .env.example .env.local                  # fill in MONGODB_URI (+ JWT_SECRET, ADMIN_* for login)
+npm run dev:api                             # local API on :3000 (no Vercel CLI needed)
 npm run serve                               # Vue dev server (proxies /api to :3000)
+# optional, closest to production: vercel link && vercel env pull .env.local && npm run dev:vercel
 npm run lint
 npm test                                    # API tests (downloads an in-memory mongod on first run)
 npm run build
