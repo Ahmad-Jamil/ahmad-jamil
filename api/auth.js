@@ -5,7 +5,7 @@ const { route } = require("./_lib/http");
 const h = require("./_lib/handlers/auth");
 
 module.exports = route({
-  POST: { handler: h.login, needsDb: false },
+  POST: { handler: h.login },
   GET: { handler: h.session, needsDb: false },
   DELETE: { handler: h.logout, needsDb: false },
 });

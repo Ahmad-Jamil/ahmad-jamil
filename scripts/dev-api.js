@@ -10,6 +10,12 @@ for (const f of [".env.local", ".env"]) {
   if (fs.existsSync(p)) process.loadEnvFile(p);
 }
 
+// The Vue dev server (8080) proxies /api here, so browser requests carry Origin :8080
+// while Host is :3000. Trust it unless the env already says otherwise.
+if (!process.env.ALLOWED_ORIGIN) process.env.ALLOWED_ORIGIN = "http://localhost:8080,http://127.0.0.1:8080";
+
+if (!process.env.VERCEL) process.env.EXPOSE_ERRORS = "1"; // show real error text in 500 responses locally
+
 const express = require("express");
 const app = express();
 app.use(express.json());

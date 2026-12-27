@@ -1,6 +1,6 @@
-const crypto = require("crypto");
 const jwt = require("jsonwebtoken");
 const bcrypt = require("bcryptjs");
+const AdminAuthentication = require("./models/AdminAuthentication");
 
 const COOKIE_NAME = "admin_session";
 const SESSION_SECONDS = 2 * 60 * 60; // 2 hours
@@ -13,16 +13,13 @@ function getSecret() {
   return s;
 }
 
-function sha(v) {
-  return crypto.createHash("sha256").update(String(v)).digest();
-}
-
 async function verifyCredentials(username, password) {
-  const { ADMIN_USER, ADMIN_PASSWORD_HASH } = process.env;
-  if (!ADMIN_USER || !ADMIN_PASSWORD_HASH) throw new Error("ADMIN_USER / ADMIN_PASSWORD_HASH not set");
-  const userOk = crypto.timingSafeEqual(sha(username), sha(ADMIN_USER));
-  const passOk = await bcrypt.compare(String(password), userOk ? ADMIN_PASSWORD_HASH : DUMMY_HASH);
-  return userOk && passOk;
+  // Strings only (loginSchema enforces this too) so a username can never be a query operator.
+  const admin = await AdminAuthentication.findOne({ username: String(username) }).lean();
+  // Always run one bcrypt compare so unknown users cost the same as wrong passwords.
+  const hash = admin && typeof admin.passwordHash === "string" ? admin.passwordHash : DUMMY_HASH;
+  const passOk = await bcrypt.compare(String(password), hash).catch(() => false);
+  return Boolean(admin) && passOk;
 }
 
 function parseCookies(header = "") {

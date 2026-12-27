@@ -4,8 +4,6 @@ const assert = require("node:assert/strict");
 const bcrypt = require("bcryptjs");
 const { MongoMemoryServer } = require("mongodb-memory-server");
 
-process.env.ADMIN_USER = "owner";
-process.env.ADMIN_PASSWORD_HASH = bcrypt.hashSync("correct-horse-battery", 4);
 process.env.JWT_SECRET = "x".repeat(48);
 delete process.env.UPSTASH_REDIS_REST_URL;
 delete process.env.RESUME_DOCUMENT_ID;
@@ -33,6 +31,11 @@ test.before(async () => {
   mongod = await MongoMemoryServer.create();
   process.env.MONGODB_URI = mongod.getUri();
   process.env.MONGODB_DBNAME = "test";
+  await require("../api/_lib/db")();
+  await require("../api/_lib/models/AdminAuthentication").create({
+    username: "owner",
+    passwordHash: bcrypt.hashSync("correct-horse-battery", 4),
+  });
   auth = require("../api/auth");
   messages = require("../api/messages");
   projects = require("../api/projects");
@@ -50,6 +53,11 @@ test("login: wrong password and unknown user are rejected identically", async ()
   const b = await call(auth, "POST", { body: { username: "nobody", password: "nope" }, headers: { ip: "9.9.9.2" } });
   assert.equal(a.code, 401);
   assert.deepEqual(a.body, b.body);
+});
+
+test("login: operator injection in username/password is rejected", async () => {
+  const r = await call(auth, "POST", { body: { username: { $ne: "x" }, password: { $ne: "x" } }, headers: { ip: "9.9.9.5" } });
+  assert.equal(r.code, 400);
 });
 
 test("login: missing fields -> 400", async () => {
