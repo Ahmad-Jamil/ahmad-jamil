@@ -29,3 +29,4 @@ pnpm-debug.log*
 !.env.example
 .vercel
 /Docs
+/.env.example

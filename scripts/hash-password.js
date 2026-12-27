@@ -1,5 +1,5 @@
 // Usage: node scripts/hash-password.js 'your-new-password'
-// Prints a bcrypt hash to put in the ADMIN_PASSWORD_HASH env var.
+// Prints a bcrypt hash to store as `passwordHash` in the admin_authentication collection.
 const bcrypt = require("bcryptjs");
 const pw = process.argv[2];
 if (!pw || pw.length < 12) {

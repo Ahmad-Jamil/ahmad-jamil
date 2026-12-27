@@ -11,7 +11,7 @@ api/_lib/            shared code, NOT deployed as routes: http (route wrapper), 
 tests/               node:test API tests (in-memory MongoDB)
 scripts/             helper scripts (hash-password)
 ```
-- **Auth:** `POST /api/auth` checks `ADMIN_USER` / bcrypt `ADMIN_PASSWORD_HASH` and sets a 2 h `HttpOnly; Secure; SameSite=Strict` JWT cookie. All writes and `GET /api/messages` require it. `GET /api/auth` reports the session, `DELETE /api/auth` logs out.
+- **Auth:** `POST /api/auth` checks the `admin_authentication` collection (`{ username, passwordHash }`, bcrypt) and sets a 2 h `HttpOnly; Secure; SameSite=Strict` JWT cookie. All writes and `GET /api/messages` require it. `GET /api/auth` reports the session, `DELETE /api/auth` logs out.
 - **Public:** `GET` resume/projects/references (CDN-cached 30 s; add `?fresh=1` to bypass) and `POST /api/messages` (rate limited, honeypot).
 
 ## Environment variables (Vercel → Settings → Environment Variables)
@@ -19,8 +19,6 @@ scripts/             helper scripts (hash-password)
 |---|---|---|
 | `MONGODB_URI` | yes | Atlas connection string (least-privilege user) |
 | `MONGODB_DBNAME` | no | default `portfolio`; use a separate DB for Preview |
-| `ADMIN_USER` | yes | admin username |
-| `ADMIN_PASSWORD_HASH` | yes | `npm run hash-password -- 'your-password'` (≥ 12 chars) |
 | `JWT_SECRET` | yes | `openssl rand -base64 48` |
 | `RESUME_DOCUMENT_ID` | no | force which resume doc is served |
 | `ALLOWED_ORIGIN` | no | extra CORS origin(s), comma separated |
@@ -31,7 +29,7 @@ Never commit `.env`. See `.env.example`.
 ## Development
 ```
 npm install
-cp .env.example .env.local                  # fill in MONGODB_URI (+ JWT_SECRET, ADMIN_* for login)
+cp .env.example .env.local                  # fill in MONGODB_URI (+ JWT_SECRET for login)
 npm run dev:api                             # local API on :3000 (no Vercel CLI needed)
 npm run serve                               # Vue dev server (proxies /api to :3000)
 # optional, closest to production: vercel link && vercel env pull .env.local && npm run dev:vercel

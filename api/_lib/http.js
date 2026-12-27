@@ -103,7 +103,9 @@ function route(routes) {
       }
       // Log full detail server-side only (visible in Vercel function logs).
       console.error(`[${requestId}] ${req.method} ${req.url}`, err);
-      return json(res, 500, { error: "Internal server error", requestId });
+      // Local dev runner only (scripts/dev-api.js sets this); never set on Vercel.
+      const detail = process.env.EXPOSE_ERRORS === "1" ? { detail: err.message } : {};
+      return json(res, 500, { error: "Internal server error", requestId, ...detail });
     }
   };
 }
