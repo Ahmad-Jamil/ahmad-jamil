@@ -1,6 +1,9 @@
-const isVercel = process.env.VERCEL === '1'
-const isDev = process.env.NODE_ENV === 'development'
-
 module.exports = {
-  publicPath: isVercel ? '/' : isDev ? '/' : '/ahmad-jamil/'
+  publicPath: '/',
+  devServer: {
+    // Run `vercel dev` (port 3000) for the API; the Vue dev server proxies /api to it.
+    proxy: {
+      '/api': { target: 'http://localhost:3000', changeOrigin: true },
+    },
+  },
 }
